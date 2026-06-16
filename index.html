@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>对话</title>
+    <title>对话 · 路辰</title>
     <style>
         * {
             margin: 0;
@@ -16,95 +16,129 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            font-family: "Microsoft YaHei", sans-serif;
-        }
-        .box {
-            background: #ffffff;
-            padding: 30px 24px;
-            border-radius: 20px;
-            max-width: 400px;
-            width: 100%;
-            text-align: center;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            padding: 16px;
         }
 
-        /* 立绘区域 */
+        /* 游戏容器 — 模拟手机竖屏 */
+        .game-container {
+            width: 100%;
+            max-width: 420px;
+            height: 700px;
+            background: #ffffff;
+            border-radius: 32px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        /* 立绘 — 右下角，放很大 */
         .sprite {
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 20px;
-            border-radius: 16px;
+            position: absolute;
+            right: -10px;
+            bottom: 130px;
+            width: 80%;
+            height: 70%;
             background-size: contain;
             background-repeat: no-repeat;
-            background-position: center;
+            background-position: bottom right;
             background-image: url('lu.png');
+            pointer-events: none;
+            z-index: 1;
         }
 
-        /* 说话人 */
-        .speaker {
-            color: #333;
-            font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        /* 对话内容 */
-        .dialogue {
-            color: #222;
-            font-size: 22px;
-            line-height: 1.8;
-            min-height: 60px;
-            margin-bottom: 20px;
-        }
-
-        /* 按钮 */
-        .btn {
-            background: #4a6cf7;
-            color: #fff;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
+        /* 对话框 — 淡绿色横框，在底部 */
+        .dialog-box {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            background: #e2f0d9;   /* 淡绿色 */
+            border-radius: 18px;
+            padding: 18px 22px 20px;
+            z-index: 2;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
             cursor: pointer;
-            transition: 0.2s;
+            transition: background 0.1s ease;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
-        .btn:hover {
-            background: #3a5cd7;
+        .dialog-box:active {
+            background: #d3e6c8;
+        }
+
+        /* 角色名 */
+        .speaker {
+            font-size: 15px;
+            font-weight: 600;
+            color: #3a5a2c;
+            margin-bottom: 2px;
+        }
+
+        /* 对话文字 */
+        .dialogue {
+            font-size: 19px;
+            line-height: 1.7;
+            color: #1f2e1a;
+            word-break: break-word;
+        }
+
+        /* 提示（可选小字） */
+        .hint {
+            position: absolute;
+            bottom: 8px;
+            right: 22px;
+            font-size: 11px;
+            color: #7a9a6a;
+            opacity: 0.5;
+            z-index: 3;
+            pointer-events: none;
         }
     </style>
 </head>
 <body>
-<div class="box">
+
+<div class="game-container">
+
     <!-- 立绘 -->
     <div class="sprite" id="sprite"></div>
 
-    <!-- 说话人 -->
-    <div class="speaker" id="speaker">角色</div>
+    <!-- 对话框（点击推进） -->
+    <div class="dialog-box" id="dialogBox">
+        <div class="speaker" id="speaker">路辰</div>
+        <div class="dialogue" id="dialogue">你好，很高兴认识你。</div>
+    </div>
 
-    <!-- 对话内容 -->
-    <div class="dialogue" id="dialogue">你好</div>
-
-    <!-- 点击按钮更新对话 -->
-    <button class="btn" onclick="nextDialogue()">继续说</button>
+    <div class="hint">▼ 点击继续</div>
 </div>
 
 <script>
-    // ========== 剧情数据 ==========
+    // ===== 对话数据（按顺序播放） =====
     const lines = [
-        { speaker: '角色', text: '你好' },
-        { speaker: '角色', text: '很高兴见到你' }
+        { speaker: '路辰', text: '你好，很高兴认识你。' },
+        { speaker: '路辰', text: '我是路辰，你呢？' },
+        { speaker: '路辰', text: '以后可以常来找我聊天。' },
+        { speaker: '路辰', text: '故事就先到这里吧。' }
     ];
 
     let index = 0;
 
-    function nextDialogue() {
-        index++;
-        if (index >= lines.length) {
-            index = 0; // 回到第一句，形成循环
-        }
-        document.getElementById('speaker').textContent = lines[index].speaker;
-        document.getElementById('dialogue').textContent = lines[index].text;
-    }
+    const speakerEl = document.getElementById('speaker');
+    const dialogueEl = document.getElementById('dialogue');
+
+    // 点击对话框 → 下一句
+    document.getElementById('dialogBox').addEventListener('click', function () {
+        index = (index + 1) % lines.length;   // 循环播放
+        speakerEl.textContent = lines[index].speaker;
+        dialogueEl.textContent = lines[index].text;
+    });
+
+    // 初始化显示第一句
+    speakerEl.textContent = lines[0].speaker;
+    dialogueEl.textContent = lines[0].text;
 </script>
+
 </body>
 </html>
